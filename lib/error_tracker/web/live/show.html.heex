@@ -14,20 +14,29 @@
       |> String.replace("\n", " ")
       |> String.trim()}
     </h1>
-    <button
-      id="copy-error-button"
-      type="button"
-      class={[
-        "shrink-0 rounded-lg border border-gray-700 light:border-gray-300 px-3 py-2 text-sm font-semibold",
-        "text-sky-500 light:text-sky-600 hover:bg-gray-300/10 light:hover:bg-gray-100"
-      ]}
-      phx-hook="CopyToClipboard"
-      data-copy-target="copy-error-text"
-      data-copy-label="Copy error"
-      data-copied-label="Copied"
-    >
-      Copy error
-    </button>
+    <div class="flex shrink-0 gap-2">
+      <button
+        id="copy-error-button"
+        type="button"
+        class={header_button_class()}
+        phx-hook="CopyToClipboard"
+        data-copy-target="copy-error-text"
+        data-copy-label="Copy error"
+        data-copied-label="Copied"
+      >
+        Copy error
+      </button>
+      <a
+        :if={@github_issue_url}
+        id="github-issue-link"
+        href={@github_issue_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={header_button_class()}
+      >
+        Create GitHub issue
+      </a>
+    </div>
   </div>
   <textarea id="copy-error-text" class="sr-only" readonly><%= @copy_error_text %></textarea>
 </div>

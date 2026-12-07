@@ -51,6 +51,21 @@ defmodule ErrorTracker.Web do
   To do this, ensure that your `style-src` and `script-src` policies include the
   `unsafe-inline` value.
 
+  ## GitHub issues
+
+  To add a "Create GitHub issue" button to each error's page, name the
+  repository the issues belong to:
+
+  ```elixir
+  config :error_tracker, github_repo: "your-org/your-app"
+  ```
+
+  The button opens GitHub's new issue form, titled after the error, with a
+  link back to the occurrence and the same details the "Copy error" button
+  copies. Nothing is sent to GitHub until you submit the form. GitHub limits
+  how long the form's URL can be, so long details are cut short: the end of
+  the context goes first.
+
   ## LiveView socket options
 
   By default the library expects you to have your LiveView socket at `/live` and

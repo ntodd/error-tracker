@@ -11,6 +11,10 @@ defmodule ErrorTracker.Web.Live.Show do
 
   @occurrences_to_navigate 50
 
+  # GitHub refuses new-issue URLs much longer than this.
+  @github_url_limit 8_000
+  @truncated "\n(truncated: use Copy error for the full details)"
+
   @impl Phoenix.LiveView
   def mount(%{"id" => id} = params, _session, socket) do
     error = Repo.get!(Error, id)
@@ -24,7 +28,7 @@ defmodule ErrorTracker.Web.Live.Show do
   end
 
   @impl Phoenix.LiveView
-  def handle_params(params, _uri, socket) do
+  def handle_params(params, uri, socket) do
     occurrence =
       if occurrence_id = params["occurrence_id"] do
         socket.assigns.error
@@ -38,13 +42,18 @@ defmodule ErrorTracker.Web.Live.Show do
         |> Repo.one()
       end
 
+    copy_error_text = copy_error_text(socket.assigns.error, occurrence, socket.assigns.app)
+
+    github_issue_url =
+      if repo = Application.get_env(:error_tracker, :github_repo) do
+        error_url = uri |> URI.merge(occurrence_path(socket, occurrence)) |> URI.to_string()
+        github_issue_url(repo, socket.assigns.error, error_url, copy_error_text)
+      end
+
     socket =
       socket
       |> assign(occurrence: occurrence)
-      |> assign(
-        :copy_error_text,
-        copy_error_text(socket.assigns.error, occurrence, socket.assigns.app)
-      )
+      |> assign(copy_error_text: copy_error_text, github_issue_url: github_issue_url)
       |> load_related_occurrences()
 
     {:noreply, socket}
@@ -214,6 +223,56 @@ defmodule ErrorTracker.Web.Live.Show do
 
     "Stacktrace:\n#{lines}"
   end
+
+  defp header_button_class do
+    [
+      "rounded-lg border border-gray-700 light:border-gray-300 px-3 py-2 text-sm font-semibold",
+      "text-sky-500 light:text-sky-600 hover:bg-gray-300/10 light:hover:bg-gray-100"
+    ]
+  end
+
+  @doc false
+  def github_issue_url(repo, %Error{} = error, error_url, details) do
+    base = "https://github.com/#{repo}/issues/new?" <> URI.encode_query(%{"title" => issue_title(error)})
+    fence = fence(details)
+    head = "#{error_url}\n\n#{fence}\n"
+    tail = "\n#{fence}"
+    budget = @github_url_limit - byte_size(base <> "&body=") - encoded_size(head) - encoded_size(tail)
+
+    base <> "&body=" <> URI.encode_www_form(head <> fit(details, budget) <> tail)
+  end
+
+  defp issue_title(%Error{} = error) do
+    [reason | _rest] = String.split(error.reason, "\n", parts: 2)
+    String.slice("#{sanitize_module(error.kind)}: #{String.trim(reason)}", 0, 200)
+  end
+
+  # A Markdown fence longer than any run of backticks in the text.
+  defp fence(text) do
+    longest = ~r/`+/ |> Regex.scan(text) |> Enum.map(fn [run] -> byte_size(run) end) |> Enum.max(fn -> 0 end)
+    String.duplicate("`", max(3, longest + 1))
+  end
+
+  defp fit(text, budget) do
+    if encoded_size(text) <= budget do
+      text
+    else
+      binary_part(text, 0, prefix_size(text, budget - encoded_size(@truncated), 0)) <> @truncated
+    end
+  end
+
+  # Bytes of the longest run of whole graphemes that encodes within budget.
+  defp prefix_size(text, budget, size) do
+    with {grapheme, rest} <- String.next_grapheme(text),
+         cost = encoded_size(grapheme),
+         true <- cost <= budget do
+      prefix_size(rest, budget - cost, size + byte_size(grapheme))
+    else
+      _end_or_over -> size
+    end
+  end
+
+  defp encoded_size(text), do: text |> URI.encode_www_form() |> byte_size()
 
   defp context_section(context) do
     json =

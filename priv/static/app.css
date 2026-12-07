@@ -921,6 +921,10 @@ select {
   width: 100%;
 }
 
+.shrink-0 {
+  flex-shrink: 0;
+}
+
 .table-fixed {
   table-layout: fixed;
 }
@@ -959,6 +963,10 @@ select {
 
 .gap-2 {
   gap: 0.5rem;
+}
+
+.gap-3 {
+  gap: 0.75rem;
 }
 
 .gap-y-4 {
@@ -1024,6 +1032,11 @@ select {
 .border-gray-600 {
   --tw-border-opacity: 1;
   border-color: rgb(75 85 99 / var(--tw-border-opacity));
+}
+
+.border-gray-700 {
+  --tw-border-opacity: 1;
+  border-color: rgb(55 65 81 / var(--tw-border-opacity));
 }
 
 .border-gray-900 {
@@ -1329,6 +1342,11 @@ select {
   --tw-ring-offset-color: #1f2937;
 }
 
+.blur {
+  --tw-blur: blur(8px);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
@@ -1373,6 +1391,10 @@ body.light-theme .theme-icon-light {
 
 .last-of-type\:border-b-0:last-of-type {
   border-bottom-width: 0px;
+}
+
+.hover\:bg-gray-300\/10:hover {
+  background-color: rgb(209 213 219 / 0.1);
 }
 
 .hover\:bg-gray-700:hover {
@@ -1635,6 +1657,14 @@ body.light-theme .light\:hover\:text-gray-900\/80:hover {
 
   .md\:flex-row {
     flex-direction: row;
+  }
+
+  .md\:items-start {
+    align-items: flex-start;
+  }
+
+  .md\:justify-between {
+    justify-content: space-between;
   }
 
   .md\:space-x-3 > :not([hidden]) ~ :not([hidden]) {
